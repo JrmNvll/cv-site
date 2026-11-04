@@ -1,0 +1,24 @@
+{
+  "groupes": [
+    {
+      "nom": "TypeScript",
+      "chemins": [
+        "src",
+        "messages",
+        "scripts",
+        "tests",
+        "eslint.config.mjs",
+        "layers.config.mjs",
+        "next.config.ts",
+        "package.json",
+        "package-lock.json",
+        "postcss.config.mjs",
+        "raw-text-loader.cjs",
+        "start.mjs",
+        "tsconfig.json",
+        "vitest.config.ts"
+      ],
+      "commandes": ["npm run typecheck", "npm run lint", "npm test"]
+    }
+  ]
+}

@@ -22,6 +22,7 @@ import {SESSION_COOKIE, VISITOR_COOKIE} from '@/lib/visit-cookies';
 
 const journal = vi.hoisted(() => ({
   blockVerdict: vi.fn(),
+  isSitePaused: vi.fn(() => false),
   isBlocked: (verdict: {byIp: boolean; byVisitor: boolean}) => verdict.byIp || verdict.byVisitor
 }));
 vi.mock('@/journal', () => journal);

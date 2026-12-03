@@ -32,6 +32,7 @@ const contenu = vi.hoisted(() => ({
 // Le journal aussi : la route du téléphone prolonge la session (AD-14), et ce
 // qui est prouvé ici, c'est qu'elle ne le fait qu'avec des cookies.
 const journal = vi.hoisted(() => ({
+  isSitePaused: () => false,
   touchSession: vi.fn(),
   // Aucun blocage dans ces cas (story 13) : des fonctions réelles, que
   // `vi.resetAllMocks()` ne vide pas — `blockVerdict` réinitialisé rendrait

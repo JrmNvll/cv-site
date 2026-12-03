@@ -70,7 +70,7 @@ export default defineConfig({
     trace: 'on-first-retry'
   },
   projects: [
-    {name: 'chromium', use: {...devices['Desktop Chrome']}, testIgnore: /chat-cap\.spec\.ts/},
+    {name: 'chromium', use: {...devices['Desktop Chrome']}, testIgnore: /(chat-cap|pause)\.spec\.ts/},
     // Le plafond, **en dernier et isolé** : une fois la dépense du mois
     // au-dessus de 5 USD dans `usage.db`, plus aucune question ne passe —
     // tout ce qui appelle le modèle doit avoir tourné avant.
@@ -82,6 +82,14 @@ export default defineConfig({
       // Pas rejouable : une reprise trouverait la dépense déjà en base et
       // recevrait `503` dès la première question — elle ne prouverait rien.
       retries: 0
+    },
+    // La pause est globale : elle fermerait le site sous les pieds des autres
+    // tests. Elle passe donc seule, après eux tous.
+    {
+      name: 'chromium-pause',
+      use: {...devices['Desktop Chrome']},
+      testMatch: /pause\.spec\.ts/,
+      dependencies: ['chromium-plafond']
     }
   ],
   webServer: [

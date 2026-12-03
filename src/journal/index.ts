@@ -3,7 +3,8 @@
  *
  * Responsabilité : seul propriétaire de `usage.db` (`node:sqlite`, fichier dans
  * `DATA_DIR`) — visiteurs, sessions, échanges, cumul de dépense, étiquettes
- * d'adresse. Depuis la story 12, une session porte en plus l'**étiquette du
+ * d'adresse, et l'état du site (en ligne ou en pause).
+ * Depuis la story 12, une session porte en plus l'**étiquette du
  * lien** par lequel elle est arrivée (`session.label`, posée au seul `INSERT`),
  * et une base d'une version antérieure est migrée à l'ouverture
  * (`./migrations.ts`). Écritures en insertion, plus la liste fermée de colonnes
@@ -1415,4 +1416,45 @@ export function listBlocks(): {readonly blocks: readonly BlockRow[]; readonly to
     })),
     total
   };
+}
+
+/* ── La pause du site ────────────────────────────────────────────────────── */
+
+export type SiteStateChange = {
+  readonly paused: boolean;
+  /** ISO 8601 UTC. */
+  readonly at: string;
+};
+
+/** Les bascules montrées par l'admin ; la table, elle, les garde toutes. */
+export const SITE_STATE_CHANGES_MAX = 20;
+
+/** Les bascules, la plus récente d'abord. L'ordre d'insertion fait foi, pas l'horloge. */
+export function siteStateChanges(limit: number = SITE_STATE_CHANGES_MAX): readonly SiteStateChange[] {
+  const rows = journal()
+    .prepare('SELECT paused, at FROM site_state ORDER BY id DESC LIMIT ?')
+    .all(limit) as {paused: number; at: string}[];
+  return rows.map((row) => ({paused: row.paused === 1, at: row.at}));
+}
+
+/** Vrai si le CV est en pause. Sans aucune bascule, le site est en ligne. */
+export function isSitePaused(): boolean {
+  return siteStateChanges(1)[0]?.paused ?? false;
+}
+
+/**
+ * Met le site en pause ou le remet en ligne : une ligne de plus, jamais une
+ * mise à jour. Rend `false`, sans rien écrire, si l'état demandé est déjà le
+ * sien — un formulaire renvoyé deux fois n'invente pas de bascule.
+ */
+export function setSitePaused(paused: boolean, now: Date = new Date()): boolean {
+  if (Number.isNaN(now.getTime())) {
+    throw new TypeError('setSitePaused : now doit être une date valide');
+  }
+  const db = journal();
+  return transaction(db, () => {
+    if (isSitePaused() === paused) return false;
+    db.prepare('INSERT INTO site_state (paused, at) VALUES (?, ?)').run(paused ? 1 : 0, now.toISOString());
+    return true;
+  });
 }

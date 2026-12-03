@@ -26,7 +26,7 @@ import {
   runMigrations,
   type Migration
 } from '@/journal/migrations';
-import {BLOCK_DDL, BLOCK_KINDS, BUSY_TIMEOUT_MS, DDL, SCHEMA_VERSION, SESSION_LABEL_CHECK} from '@/journal/schema';
+import {BLOCK_DDL, BLOCK_KINDS, BUSY_TIMEOUT_MS, DDL, SCHEMA_VERSION, SESSION_LABEL_CHECK, SITE_STATE_DDL} from '@/journal/schema';
 import {
   addExchange,
   EXCHANGE_KINDS,
@@ -1567,6 +1567,7 @@ describe('ouverture', () => {
       'exchange',
       'ip_label',
       'session',
+      'site_state',
       'visitor'
     ]);
     // `session.ip_label` a disparu en version 4 : l'étiquette suit l'adresse, pas la session.
@@ -1690,8 +1691,9 @@ describe('ouverture', () => {
     }
   );
 
-  it('est en version 6 : hero, cap_reached, lʼétiquette dʼadresse, session.label, et la table des blocages', () => {
-    expect(SCHEMA_VERSION).toBe(6);
+  it('est en version 7 : hero, cap_reached, lʼétiquette dʼadresse, session.label, les blocages et lʼétat du site', () => {
+    expect(SCHEMA_VERSION).toBe(7);
+    expect(DDL).toContain(SITE_STATE_DDL);
     // Le DDL d'une base neuve et le pas de migration posent le **même** bloc.
     expect(DDL).toContain(BLOCK_DDL);
     expect(BLOCK_DDL).toContain("CHECK (kind IN ('ip', 'visitor'))");

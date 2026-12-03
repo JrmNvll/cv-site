@@ -99,6 +99,10 @@
     "label": "Coordonnées",
     "unavailable": "Coordonnées indisponibles pour le moment — demandez-les-moi par courriel."
   },
+  "standby": {
+    "title": "CV non consultable",
+    "message": "Mon CV n’est pas consultable pour le moment."
+  },
   "notFound": {
     "heading": "Page introuvable",
     "body": "Cette adresse ne correspond à rien sur ce site."

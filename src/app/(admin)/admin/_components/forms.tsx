@@ -161,3 +161,29 @@ export function LiftForm({kind, value, from}: LiftFormProps) {
     </form>
   );
 }
+
+/**
+ * Mettre en pause ou remettre en ligne. Le bouton est replié sous un
+ * `<details>` : deux gestes, la confirmation sans une ligne de JavaScript.
+ */
+export function PauseForm({paused}: {readonly paused: boolean}) {
+  return (
+    <details className="mt-3">
+      <summary className="cursor-pointer text-[14px] text-accent">
+        {paused ? 'Remettre le CV en ligne…' : 'Mettre le CV en pause…'}
+      </summary>
+      <form method="post" action="/admin/api/pause" className="mt-3 max-w-xl" aria-label="État du site">
+        <input type="hidden" name="from" value="/admin" />
+        <input type="hidden" name="etat" value={paused ? 'en-ligne' : 'pause'} />
+        <p className="text-[13px] text-ink-soft">
+          {paused
+            ? 'Le CV, l’assistant et les coordonnées redeviennent accessibles immédiatement.'
+            : 'Toutes les pages publiques n’afficheront plus qu’un message, et l’assistant, la photo et les coordonnées seront fermés. Les visites restent journalisées.'}
+        </p>
+        <button type="submit" className={`${BUTTON_DANGER} mt-3`} data-pause-submit>
+          {paused ? 'Confirmer la remise en ligne' : 'Confirmer la mise en pause'}
+        </button>
+      </form>
+    </details>
+  );
+}

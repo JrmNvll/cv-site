@@ -287,6 +287,30 @@ Ce qu'il faut savoir :
   extension (`/foo`) est redirigé vers `/fr/foo` et journalisé comme toute
   visite du site. `tests/e2e/admin.spec.ts` fixe ces comportements.
 
+## Mettre le CV en pause
+
+Depuis `/admin`, « Mettre le CV en pause » (deux clics, sans JavaScript) retire
+le CV immédiatement, sans redémarrage :
+
+- toutes les pages publiques, mentions et adresses inconnues comprises,
+  n'affichent qu'une phrase (`standby` du catalogue) — ni nom, ni lien ;
+- aucune route ne sert de contenu : questions, photo et coordonnées répondent
+  un `404` nu, l'assistant et l'évaluation aussi — hormis leurs refus
+  préalables (`400` pour un corps invalide, `401` sans cookie) ;
+- les visites restent journalisées, et `/admin` fonctionne comme avant ;
+- l'état vit dans la table `site_state` (schéma 7), une ligne par bascule ; il
+  survit aux redémarrages et aux déploiements. S'il ne peut pas être lu, le
+  site se tient pour en pause ;
+- le test de fumée reconnaît la pause : sans rien sauter, il exige alors le
+  message et des routes fermées ;
+- une réponse de l'assistant déjà en cours se termine, et un onglet ouvert
+  avant la pause garde ce qu'il affiche jusqu'à son rechargement.
+
+**Après un retour arrière ou une restauration de `usage.db`, revérifier l'état
+dans `/admin`.** La copie restaurée peut dater d'avant la mise en pause — et
+une version antérieure au schéma 7 l'ignore tout à fait : le CV est alors de
+nouveau en ligne, sans que rien le signale.
+
 ## Bloquer un visiteur
 
 Depuis la fiche d'une session, « Bloquer ce visiteur » ferme le site à son

@@ -18,6 +18,7 @@ import type {QaEntry} from '@/content';
 
 const contenu = vi.hoisted(() => ({qaEntry: vi.fn()}));
 const journal = vi.hoisted(() => ({
+  isSitePaused: () => false,
   touchSession: vi.fn(), addExchange: vi.fn(),
   // Aucun blocage dans ces cas (story 13) : des fonctions réelles, que
   // `vi.resetAllMocks()` ne vide pas — `blockVerdict` réinitialisé rendrait

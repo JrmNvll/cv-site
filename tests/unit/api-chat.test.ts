@@ -14,6 +14,7 @@ import {CHAT_REFUSAL_STATUS, createSseDecoder, type ChatEvent} from '@/app/_lib/
 
 const agent = vi.hoisted(() => ({ask: vi.fn()}));
 const journal = vi.hoisted(() => ({
+  isSitePaused: () => false,
   touchSession: vi.fn(),
   // Aucun blocage dans ces cas (story 13) : des fonctions réelles, que
   // `vi.resetAllMocks()` ne vide pas — `blockVerdict` réinitialisé rendrait

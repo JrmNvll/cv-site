@@ -1,8 +1,8 @@
 /**
  * La mécanique commune des mutations de l'admin — `POST /admin/api/*`.
  *
- * Quatre routes — nommer un visiteur, étiqueter une adresse, bloquer, lever
- * (story 13) —, une seule règle, écrite une fois. Une mutation est un **formulaire HTML** vers une route
+ * Cinq routes — nommer un visiteur, étiqueter une adresse, bloquer, lever
+ * (story 13), mettre en pause —, une seule règle, écrite une fois. Une mutation est un **formulaire HTML** vers une route
  * handler (AD-10 : aucune Server Action), qui répond par une redirection vers
  * la page d'origine — lisible et utilisable sans JavaScript.
  *

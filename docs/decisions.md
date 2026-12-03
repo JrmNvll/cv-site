@@ -61,7 +61,12 @@ Le pourquoi détaillé — ce que chaque décision empêche — reste dans le sq
   (`block.lifted_at` rejoint la liste fermée des colonnes modifiables), il ne l'efface pas, et
   rebloquer écrit une nouvelle ligne. Ce n'est pas un effacement déguisé — c'est l'inverse : une
   mesure de sécurité qui garde son historique, là où un droit à l'oubli exige, lui, une
-  suppression réelle.
+  suppression réelle. **Amendé le 2026-12-03 (pause du site)** : une table
+  `site_state(id, paused, at)`, en insertion seule, dit si le CV est en ligne ; l'admin y ajoute
+  une ligne par bascule. En pause, toute page ne montre qu'une phrase et aucune route ne
+  sert de contenu ; les visites restent journalisées. Un état illisible vaut la pause. Les mentions
+  légales sont masquées elles aussi : demande explicite de l'éditeur, informé que les visiteurs
+  sont alors journalisés sans en être avertis, et qui en porte la responsabilité.
 - **AD-8 — Deux projections de `cv.yaml`, par liste blanche.** `display` pour la page, `agent`
   pour le modèle, champ par champ ; un champ non listé ne sort pas ; courriel, téléphone et
   coordonnées d'une référence ne sont jamais dans le HTML servi — une route sur geste explicite,

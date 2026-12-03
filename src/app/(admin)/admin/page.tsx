@@ -15,8 +15,9 @@
 import Link from 'next/link';
 import type {Metadata} from 'next';
 import {MONTHLY_CAP_MICRO_USD} from '@/agent/pricing';
+import {PauseForm} from './_components/forms';
 import {SessionsTable} from './_components/sessions-table';
-import {formatInteger, formatMicroUsd, parsePage} from './_lib/format';
+import {formatInstant, formatInteger, formatMicroUsd, parsePage} from './_lib/format';
 
 export const dynamic = 'force-dynamic';
 /**
@@ -47,13 +48,52 @@ export default async function AdminDashboard({searchParams}: {searchParams: Sear
   const tout = (Array.isArray(params.tout) ? params.tout[0] : params.tout) === '1';
   const page = parsePage(params.page);
 
-  const {journalStats, listSessions} = await import('@/journal');
+  const {journalStats, listSessions, siteStateChanges} = await import('@/journal');
+  // Un état illisible ne doit pas emporter le tableau de bord : le site se
+  // tient alors pour en pause, et l'admin le dit.
+  let bascules: ReturnType<typeof siteStateChanges> | null;
+  try {
+    bascules = siteStateChanges();
+  } catch (error) {
+    console.error(
+      JSON.stringify({
+        level: 'error',
+        event: 'pause.check_failed',
+        reason: error instanceof Error ? error.message : String(error),
+        text: "L'état du site n'a pas pu être lu par l'administration."
+      })
+    );
+    bascules = null;
+  }
+  const paused = bascules === null || (bascules[0]?.paused ?? false);
   const stats = journalStats();
   const liste = listSessions({withExchanges: !tout, page});
 
   return (
     <main className="py-8">
       <h1 className="font-serif text-[clamp(1.75rem,4vw,2.25rem)] leading-tight font-normal">Tableau de bord</h1>
+
+      <section className={`mt-6 ${STAT}`} aria-labelledby="etat-titre" data-site-state={paused ? 'pause' : 'en-ligne'}>
+        <h2 id="etat-titre" className="font-serif text-[22px] leading-tight font-normal">
+          {bascules === null ? 'État illisible' : paused ? 'CV en pause' : 'CV en ligne'}
+        </h2>
+        {bascules === null ? (
+          <p className="mt-3 text-[13px] text-ink-soft">
+            Le site se tient pour en pause tant que son état ne peut pas être lu. Voir le journal applicatif.
+          </p>
+        ) : (
+          <PauseForm paused={paused} />
+        )}
+        {bascules !== null && bascules.length > 0 ? (
+          <ul className="mt-3 text-[12px] text-ink-muted">
+            {bascules.map((bascule, index) => (
+              <li key={index}>
+                {bascule.paused ? 'Mis en pause' : 'Remis en ligne'} le {formatInstant(bascule.at)}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </section>
 
       <dl className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className={STAT}>

@@ -48,8 +48,10 @@ import {LABEL_MAX} from '@/lib/visit-cookies';
  *  - 6 : la table `block(kind, value, at, from_session, lifted_at)` — un visiteur
  *    écarté du site par son adresse et par son cookie, en insertion seule : un
  *    blocage se **lève** (`lifted_at`), il ne s'efface pas (story 13).
+ *  - 7 : la table `site_state(id, paused, at)` — le CV en ligne ou en pause,
+ *    basculé depuis l'admin, une ligne par bascule.
  */
-export const SCHEMA_VERSION = 6;
+export const SCHEMA_VERSION = 7;
 
 /**
  * La contrainte qui borne `session.label` — **une seule vérité**, posée par le
@@ -171,6 +173,20 @@ CREATE TABLE IF NOT EXISTS block (
 -- n'ont pas à être parcourus.
 CREATE INDEX IF NOT EXISTS block_kind_value ON block(kind, value) WHERE lifted_at IS NULL;`;
 
+/**
+ * L'état du site — en ligne ou en pause —, posé par le DDL d'une base neuve et
+ * par le pas vers la version 7, au mot près. En insertion seule : chaque bascule
+ * est une ligne datée, la dernière fait foi, et l'historique dit pendant quelles
+ * périodes une visite n'a vu que le message de pause. Une base sans ligne est
+ * en ligne.
+ */
+export const SITE_STATE_DDL = `
+CREATE TABLE IF NOT EXISTS site_state (
+  id      INTEGER PRIMARY KEY,
+  paused  INTEGER NOT NULL CHECK (paused IN (0, 1)),
+  at      TEXT NOT NULL
+) STRICT;`;
+
 /** Le DDL, idempotent : `IF NOT EXISTS` partout, un redémarrage ne touche à rien. */
 export const DDL = `
 CREATE TABLE IF NOT EXISTS visitor (
@@ -215,6 +231,7 @@ CREATE TABLE IF NOT EXISTS ip_label (
 ) STRICT;
 
 ${BLOCK_DDL}
+${SITE_STATE_DDL}
 
 CREATE TABLE IF NOT EXISTS exchange (
   id                     TEXT PRIMARY KEY,

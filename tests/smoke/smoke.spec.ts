@@ -97,6 +97,24 @@ async function document(request: APIRequestContext, url: string): Promise<{statu
   return {status: response.status(), html: await response.text(), headers: response.headers()};
 }
 
+/**
+ * Vrai si le site visé est en pause. Aucun test n'est **sauté** pour autant —
+ * derrière le proxy, un saut vaut échec : chacun exige ce que l'état observé
+ * promet, le contenu en ligne, des routes fermées en pause.
+ */
+async function enPause(request: APIRequestContext): Promise<boolean> {
+  return /<main data-standby/.test((await document(request, '/fr')).html);
+}
+
+/** En pause, une route qui sert du contenu répond un `404` nu. */
+async function assertFermees(request: APIRequestContext, chemins: readonly string[]): Promise<void> {
+  for (const chemin of chemins) {
+    const response = await request.get(chemin);
+    expect(response.status(), `${chemin} en pause`).toBe(404);
+    expect(await response.text(), `${chemin} en pause`).toBe('');
+  }
+}
+
 test('la racine sans langue mène à /fr', async ({page}) => {
   const response = await page.goto('/');
   expect(response?.status()).toBe(200);
@@ -204,6 +222,10 @@ test('la feuille de style et un script de la page sont servis par lʼartefact (p
 });
 
 test('la photo est servie redimensionnée (sharp sur lʼartefact)', async ({request}) => {
+  if (await enPause(request)) {
+    await assertFermees(request, ['/api/photo?s=2']);
+    return;
+  }
   const {html} = await document(request, '/fr');
   test.skip(!html.includes('/api/photo'), 'le contenu ne déclare pas de photo');
   const photo = await request.get('/api/photo?s=2');
@@ -213,7 +235,14 @@ test('la photo est servie redimensionnée (sharp sur lʼartefact)', async ({requ
   expect((await photo.body()).length).toBeGreaterThan(0);
 });
 
-test('une puce du premier écran répond, sans appel au modèle ni requête sortante', async ({page}, testInfo) => {
+test('une puce du premier écran répond, sans appel au modèle ni requête sortante', async ({page, request}, testInfo) => {
+  if (await enPause(request)) {
+    // Pas de puce à cliquer : la page n'est que le message.
+    await page.goto('/fr');
+    await expect(page.locator('main[data-standby]')).toBeVisible();
+    await expect(page.getByRole('button')).toHaveCount(0);
+    return;
+  }
   const baseURL = testInfo.project.use.baseURL!;
   const sorties = surveillerLesSorties(page, baseURL);
   await page.goto('/fr');
@@ -240,6 +269,10 @@ test('une puce du premier écran répond, sans appel au modèle ni requête sort
 });
 
 test(`/api/questions/${PUCE}?lang=fr répond 200 avec la réponse du corpus`, async ({request}) => {
+  if (await enPause(request)) {
+    await assertFermees(request, [`/api/questions/${PUCE}?lang=fr`, '/api/contact/phone', '/api/contact/email']);
+    return;
+  }
   expect(HERO_QUESTIONS).toContain(PUCE);
   expect(PUCE).not.toBe(YEARS_QUESTION);
   const response = await request.get(`/api/questions/${PUCE}?lang=fr`);

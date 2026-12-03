@@ -8,7 +8,9 @@ import type {ReactNode} from 'react';
 import {NextIntlClientProvider, hasLocale} from 'next-intl';
 import {getTranslations, setRequestLocale} from 'next-intl/server';
 import {notFound} from 'next/navigation';
+import {sitePaused} from '@/app/_lib/visit';
 import {routing} from '@/i18n/routing';
+import {standbyMetadata} from '../_components/standby-metadata';
 
 type LocaleParams = {locale: string};
 
@@ -23,6 +25,7 @@ export async function generateMetadata({
   params: Promise<LocaleParams>;
 }): Promise<Metadata> {
   const {locale} = await params;
+  if (await sitePaused()) return standbyMetadata(locale);
   const t = await getTranslations({
     locale: hasLocale(routing.locales, locale) ? locale : routing.defaultLocale,
     namespace: 'meta'
@@ -52,6 +55,10 @@ export default async function LocaleLayout({
     notFound();
   }
   setRequestLocale(locale);
+
+  // En pause, aucun composant client : le fournisseur enverrait tout le
+  // catalogue de messages au navigateur pour une phrase.
+  if (await sitePaused()) return children;
 
   return <NextIntlClientProvider>{children}</NextIntlClientProvider>;
 }

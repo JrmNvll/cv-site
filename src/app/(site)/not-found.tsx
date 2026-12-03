@@ -9,8 +9,12 @@
  * L'admin a sa propre 404, en français, dans `src/app/(admin)/admin/`.
  */
 import {getTranslations} from 'next-intl/server';
+import {sitePaused} from '@/app/_lib/visit';
+import {StandbyMessage} from './_components/standby-message';
 
 export default async function NotFound() {
+  // En pause, une adresse inconnue — ou un bloqué — ne voit rien d'autre non plus.
+  if (await sitePaused()) return <StandbyMessage />;
   const t = await getTranslations('notFound');
 
   return (

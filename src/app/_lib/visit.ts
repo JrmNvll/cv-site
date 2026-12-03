@@ -20,6 +20,7 @@
  */
 import {cookies, headers} from 'next/headers';
 import {notFound} from 'next/navigation';
+import {cache} from 'react';
 import {hasLocale} from 'next-intl';
 import {routing, type Locale} from '@/i18n/routing';
 import {clientIp} from '@/lib/client-ip';
@@ -200,6 +201,33 @@ export function blockedResponse(): Response {
 }
 
 /**
+ * Le CV est-il en pause ? — basculé depuis l'admin, lu à chaque requête.
+ *
+ * Le repli est **l'inverse** de celui du blocage : si l'état ne peut pas être
+ * lu, le site se tient pour en pause. Masquer à tort se rattrape ; publier à
+ * tort un CV retiré, non.
+ *
+ * `cache()` : une seule lecture par rendu. Le titre et la page disent ainsi le
+ * même état, même si la bascule tombe au milieu d'une requête.
+ */
+export const sitePaused = cache(async (): Promise<boolean> => {
+  try {
+    const {isSitePaused} = await import('@/journal');
+    return isSitePaused();
+  } catch (error) {
+    console.error(
+      JSON.stringify({
+        level: 'error',
+        event: 'pause.check_failed',
+        reason: error instanceof Error ? error.message : String(error),
+        text: "L'état du site n'a pas pu être lu ; il est tenu pour en pause."
+      })
+    );
+    return true;
+  }
+});
+
+/**
  * La requête courante est-elle celle d'un bloqué ? — pour les **routes**, qui
  * rendent un `404` nu plutôt que de lever (`blockedResponse()`).
  *
@@ -210,14 +238,17 @@ export function blockedResponse(): Response {
  * récupérer les réponses du premier écran, la photo et le numéro de téléphone.
  * L'adresse, elle, tient toujours : on la consulte seule dans ce cas.
  *
- * Le test de fumée sort avant tout, comme partout : un déploiement ne doit pas
- * pouvoir se fermer tout seul. Et si le registre est illisible, la requête
+ * La pause passe avant tout. Hors pause, le test de fumée sort avant tout
+ * verdict de blocage : un déploiement ne doit pas pouvoir se fermer tout seul. Et si le registre est illisible, la requête
  * passe — même arbitrage qu'AD-14, assumé et dit dans le README.
  */
 export async function requestBlocked(
   request: {readonly cookies?: CookieReader; readonly headers: Headers},
   visit: RecordedVisit | null
 ): Promise<boolean> {
+  // En pause, aucune route ne sert quoi que ce soit, à personne — test de fumée
+  // compris : même `404` nu que pour un bloqué.
+  if (await sitePaused()) return true;
   if (visit !== null) return visit.blocked;
   if (SMOKE_USER_AGENT.test(request.headers.get('user-agent') ?? '')) return false;
 

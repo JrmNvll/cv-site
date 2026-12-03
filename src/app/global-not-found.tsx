@@ -27,10 +27,12 @@ import type {Metadata} from 'next';
 import {cookies, headers} from 'next/headers';
 import {getLocale, getTranslations} from 'next-intl/server';
 import SiteNotFound from './(site)/not-found';
-import {recordVisit} from './_lib/visit';
+import {standbyMetadata} from './(site)/_components/standby-metadata';
+import {recordVisit, sitePaused} from './_lib/visit';
 import './globals.css';
 
 export async function generateMetadata(): Promise<Metadata> {
+  if (await sitePaused()) return standbyMetadata(await getLocale());
   const t = await getTranslations('meta');
   return {title: t('title'), robots: {index: false, follow: false}};
 }

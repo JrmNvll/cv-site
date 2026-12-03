@@ -38,7 +38,7 @@
 import {existsSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import type {DatabaseSync} from 'node:sqlite';
-import {BLOCK_DDL, SCHEMA_VERSION, SESSION_LABEL_CHECK} from './schema';
+import {BLOCK_DDL, SCHEMA_VERSION, SESSION_LABEL_CHECK, SITE_STATE_DDL} from './schema';
 
 /** Un pas de migration : il mène la base **à** `to`, depuis `to - 1`. */
 export type Migration = {
@@ -101,6 +101,15 @@ export const MIGRATIONS: readonly Migration[] = [
       // convertir, rien à perdre. C'est le pas le plus sûr qui soit — et le
       // premier qui reprend le mécanisme apporté par la story 12.
       db.exec(BLOCK_DDL);
+    }
+  },
+  {
+    to: 7,
+    what: 'site_state — le CV en ligne ou en pause, une ligne par bascule',
+    up: (db) => {
+      // Création de table seule, rejouable par son `IF NOT EXISTS`. Vide, elle
+      // vaut « en ligne » : la migration ne change rien à ce qui est servi.
+      db.exec(SITE_STATE_DDL);
     }
   }
 ];

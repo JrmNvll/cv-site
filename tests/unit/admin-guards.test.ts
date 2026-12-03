@@ -51,6 +51,7 @@ describe('lʼespace dʼadministration', () => {
       'app/(admin)/admin/api/adresses/[ip]/route.ts',
       'app/(admin)/admin/api/blocages/[session]/route.ts',
       'app/(admin)/admin/api/blocages/lever/route.ts',
+      'app/(admin)/admin/api/pause/route.ts',
       'app/(admin)/admin/api/visiteurs/[id]/route.ts',
       'app/(admin)/admin/blocages/page.tsx',
       'app/(admin)/admin/error.tsx',
@@ -133,6 +134,7 @@ describe('lʼespace dʼadministration', () => {
       'app/(admin)/admin/api/adresses/[ip]/route.ts',
       'app/(admin)/admin/api/blocages/[session]/route.ts',
       'app/(admin)/admin/api/blocages/lever/route.ts',
+      'app/(admin)/admin/api/pause/route.ts',
       'app/(admin)/admin/api/visiteurs/[id]/route.ts',
       'app/(admin)/admin/blocages/page.tsx',
       'app/(admin)/admin/page.tsx',
@@ -193,15 +195,15 @@ describe('lʼespace dʼadministration', () => {
   it('nʼa que des formulaires HTML : method="post" vers /admin/api/, et un champ from', () => {
     const forms = readFileSync(join(ADMIN, 'admin', '_components', 'forms.tsx'), 'utf8');
     const formulaires = [...forms.matchAll(/<form\b[\s\S]*?>/g)].map((m) => m[0]);
-    // Quatre depuis la story 13 : nommer, étiqueter, bloquer, lever. L'action
+    // Cinq : nommer, étiqueter, bloquer, lever, et mettre en pause. L'action
     // est un gabarit quand elle porte un identifiant, une chaîne sinon.
-    expect(formulaires).toHaveLength(4);
+    expect(formulaires).toHaveLength(5);
     for (const form of formulaires) {
       expect(form).toContain('method="post"');
-      expect(form).toMatch(/action=(?:\{`|")\/admin\/api\/(visiteurs|adresses|blocages)\//);
+      expect(form).toMatch(/action=(?:\{`|")\/admin\/api\/(?:(?:visiteurs|adresses|blocages)\/|pause")/);
       expect(form).not.toContain('onSubmit');
     }
-    expect(forms.match(/name="from"/g)).toHaveLength(4);
+    expect(forms.match(/name="from"/g)).toHaveLength(5);
     expect(forms).not.toContain("'use client'");
   });
 });

@@ -22,8 +22,10 @@ import type {ReactNode} from 'react';
 import {hasLocale} from 'next-intl';
 import {getTranslations, setRequestLocale} from 'next-intl/server';
 import {notFound} from 'next/navigation';
-import {requireNotBlocked} from '@/app/_lib/visit';
+import {requireNotBlocked, sitePaused} from '@/app/_lib/visit';
 import {routing, type Locale} from '@/i18n/routing';
+import {standbyMetadata} from '../../_components/standby-metadata';
+import {StandbyMessage} from '../../_components/standby-message';
 import {joinParts} from './format';
 import {PageFrame} from './page-frame';
 import {ProseArticle} from './prose-article';
@@ -46,6 +48,7 @@ export type ProsePageOptions = {
 export function prosePage({namespace, body, hostingProvider = '', after}: ProsePageOptions) {
   async function generateMetadata({params}: {params: Promise<LocaleParams>}): Promise<Metadata> {
     const {locale} = await params;
+    if (await sitePaused()) return standbyMetadata(locale);
     const t = await getTranslations({
       locale: hasLocale(routing.locales, locale) ? locale : routing.defaultLocale,
       namespace
@@ -67,6 +70,7 @@ export function prosePage({namespace, body, hostingProvider = '', after}: ProseP
     // URL inconnues, et n'a donc rien à charger. Les deux pages de prose
     // passent par cette fabrique : l'appel y vaut pour les deux.
     await requireNotBlocked();
+    if (await sitePaused()) return <StandbyMessage />;
     const t = await getTranslations();
 
     const {displayProjection} = await import('@/content');

@@ -99,6 +99,10 @@
     "label": "Contact details",
     "unavailable": "Contact details unavailable for now — ask me by email."
   },
+  "standby": {
+    "title": "Résumé unavailable",
+    "message": "My résumé is currently unavailable."
+  },
   "notFound": {
     "heading": "Page not found",
     "body": "This address matches nothing on this site."

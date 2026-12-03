@@ -6,10 +6,10 @@
  * base d'essai recopiée à la main divergerait un jour du vrai schéma, et le
  * test de migration ne prouverait plus rien.
  */
-import {BLOCK_DDL, DDL} from '@/journal/schema';
+import {BLOCK_DDL, DDL, SITE_STATE_DDL} from '@/journal/schema';
 
-/** Le DDL de la version 5 : tout, sauf la table des blocages et son index. */
-export const DDL_V5 = DDL.replace(BLOCK_DDL, '');
+/** Le DDL de la version 5 : tout, sauf les blocages et l'état du site, venus après. */
+export const DDL_V5 = DDL.replace(BLOCK_DDL, '').replace(SITE_STATE_DDL, '');
 
 /**
  * La découpe a-t-elle bien eu lieu ? Sans ce témoin, un `BLOCK_DDL` qui

@@ -302,7 +302,8 @@ le CV immédiatement, sans redémarrage :
   survit aux redémarrages et aux déploiements. S'il ne peut pas être lu, le
   site se tient pour en pause ;
 - le test de fumée reconnaît la pause : sans rien sauter, il exige alors le
-  message et des routes fermées ;
+  message et des routes fermées, et sa dernière ligne dit l'état observé
+  (« Site observé : EN PAUSE ») — à lire après un déploiement ;
 - une réponse de l'assistant déjà en cours se termine, et un onglet ouvert
   avant la pause garde ce qu'il affiche jusqu'à son rechargement.
 

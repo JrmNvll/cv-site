@@ -16,7 +16,8 @@
  * proxy, **un test sauté est un échec** : la configuration écrit un rapport
  * JSON (`SMOKE_JSON_REPORT`), relu ici — un saut qui passerait pour vert
  * contre l'URL réelle prouverait le contraire de ce qu'on veut. Le test
- * n'appelle jamais le modèle.
+ * n'appelle jamais le modèle. La dernière ligne dit l'état observé — « Site
+ * observé : EN LIGNE » ou « EN PAUSE » —, le test passant dans les deux.
  *
  * Tout autre argument est passé à Playwright tel quel (`--reporter`, `-g`…).
  * Codes de sortie : 2 = refus avant tout lancement ; sinon celui de
@@ -134,11 +135,26 @@ function sautes(suite, chemin = []) {
   return trouves;
 }
 
+/** Les états du site que les tests ont observés (annotation `etat-du-site`). */
+function etats(suite, trouves = new Set()) {
+  for (const spec of suite.specs ?? []) {
+    for (const test of spec.tests ?? []) {
+      for (const annotation of test.annotations ?? []) {
+        if (annotation.type === 'etat-du-site') trouves.add(annotation.description);
+      }
+    }
+  }
+  for (const sous of suite.suites ?? []) etats(sous, trouves);
+  return trouves;
+}
+
 let liste;
+let observes = new Set();
 if (existsSync(rapport)) {
   try {
     const json = JSON.parse(readFileSync(rapport, 'utf8'));
     liste = (json.suites ?? []).flatMap((suite) => sautes(suite));
+    for (const suite of json.suites ?? []) etats(suite, observes);
   } catch (error) {
     console.error(`Rapport JSON illisible (${rapport}) : ${error.message}`);
   }
@@ -160,4 +176,7 @@ if (liste === undefined) {
 } else if (!behindProxy) {
   console.log('Aucune vérification sautée.');
 }
+// En dernier, pour qu'on le lise : le test passe dans les deux états, il faut
+// donc dire lequel il a vu. Deux valeurs : l'état a changé pendant l'exécution.
+if (observes.size > 0) console.log(`Site observé : ${[...observes].join(' puis ')}`);
 process.exit(code);

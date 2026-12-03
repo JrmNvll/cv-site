@@ -62,7 +62,7 @@ test('mettre en pause depuis /admin : un message et rien dʼautre, visites journ
       await expect(visiteur.locator('a, button, img, input, textarea'), chemin).toHaveCount(0);
       const html = await response!.text();
       expect(html, chemin).not.toMatch(NOM);
-      // La marque que le test de fumée cherche (sur une 404, le corps est rendu par le navigateur).
+      // La marque que le test de fumée cherche, sur `/fr` et les autres pages servies en `200`.
       if (statut === 200) expect(html, chemin).toContain('<main data-standby');
     }
     // La sonde à un segment : son corps est rendu par le navigateur, rien sans

@@ -103,7 +103,11 @@ async function document(request: APIRequestContext, url: string): Promise<{statu
  * promet, le contenu en ligne, des routes fermées en pause.
  */
 async function enPause(request: APIRequestContext): Promise<boolean> {
-  return /<main data-standby/.test((await document(request, '/fr')).html);
+  const pause = /<main data-standby/.test((await document(request, '/fr')).html);
+  // Relevé par le lanceur, qui le dit en fin d'exécution : un CV en pause par
+  // accident passerait sinon au vert sans que rien le signale.
+  test.info().annotations.push({type: 'etat-du-site', description: pause ? 'EN PAUSE' : 'EN LIGNE'});
+  return pause;
 }
 
 /** En pause, une route qui sert du contenu répond un `404` nu. */

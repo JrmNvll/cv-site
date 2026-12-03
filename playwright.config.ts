@@ -105,7 +105,8 @@ export default defineConfig({
       // Build de **production**, pas `next dev` : le serveur de développement
       // réécrit `Cache-Control` pour son rechargement à chaud, et masquerait donc
       // l'en-tête posé par `proxy.ts`. On vérifie l'artefact qui part en ligne.
-      command: 'npm run build && npm run start',
+      // Entre les deux, le contrôle que le build n'a pas touché à la base.
+      command: 'npm run build && node tests/e2e/build-sans-base.mjs && npm run start',
       url: baseURL,
       // Toujours un serveur neuf : la vérification ne doit pas dépendre d'un
       // serveur déjà lancé avec une autre configuration.

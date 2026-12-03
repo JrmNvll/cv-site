@@ -300,7 +300,8 @@ le CV immédiatement, sans redémarrage :
 - les visites restent journalisées, et `/admin` fonctionne comme avant ;
 - l'état vit dans la table `site_state` (schéma 7), une ligne par bascule ; il
   survit aux redémarrages et aux déploiements. S'il ne peut pas être lu, le
-  site se tient pour en pause ;
+  site se tient pour en pause. Il n'est jamais lu au build, qui ne doit pas
+  ouvrir la base : la suite navigateur le vérifie ;
 - le test de fumée reconnaît la pause : sans rien sauter, il exige alors le
   message et des routes fermées, et sa dernière ligne dit l'état observé
   (« Site observé : EN PAUSE ») — à lire après un déploiement ;

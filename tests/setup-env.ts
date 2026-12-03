@@ -1,3 +1,4 @@
+import {vi} from 'vitest';
 /**
  * Environnement de base des tests unitaires.
  *
@@ -29,3 +30,11 @@ process.env.ADMIN_DEV = '0';
 afterAll(() => {
   rmSync(dataDir, {recursive: true, force: true});
 });
+
+// `connection()` n'existe que dans une requête servie par Next ; en test
+// unitaire, il n'y a rien à attendre. Que le build n'ouvre pas la base se prouve
+// sur le vrai build (`tests/e2e/build-sans-base.mjs`).
+vi.mock('next/server', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('next/server')>()),
+  connection: async () => {}
+}));

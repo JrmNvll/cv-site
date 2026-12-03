@@ -20,6 +20,7 @@
  */
 import {cookies, headers} from 'next/headers';
 import {notFound} from 'next/navigation';
+import {connection} from 'next/server';
 import {cache} from 'react';
 import {hasLocale} from 'next-intl';
 import {routing, type Locale} from '@/i18n/routing';
@@ -209,8 +210,14 @@ export function blockedResponse(): Response {
  *
  * `cache()` : une seule lecture par rendu. Le titre et la page disent ainsi le
  * même état, même si la bascule tombe au milieu d'une requête.
+ *
+ * `connection()` **avant** la lecture, et hors du `try` : au build, Next rend
+ * les métadonnées pour savoir ce qui est statique. Sans cet appel, il ouvrait
+ * la base de production — et la migrait — avant `npm run migrate`. Son refus au
+ * prérendu doit remonter à Next, pas se changer en « en pause ».
  */
 export const sitePaused = cache(async (): Promise<boolean> => {
+  await connection();
   try {
     const {isSitePaused} = await import('@/journal');
     return isSitePaused();

@@ -9,7 +9,7 @@
  * un identifiant qui n'est pas un ULID vaut `400`.
  *
  * Une adresse qui ne désigne personne — `dev`, `unknown`, que portent les
- * sondes de santé de `deploy.ps1` — n'est **pas** bloquée ; le cookie l'est
+ * sondes de santé de `deploy.sh` — n'est **pas** bloquée ; le cookie l'est
  * seul, et la fiche de session le dit. Bloquer `unknown` fermerait le site à
  * chaque déploiement.
  *

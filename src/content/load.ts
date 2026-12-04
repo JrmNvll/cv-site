@@ -127,7 +127,7 @@ export class ContentError extends Error {
   }
 }
 
-/** `qa.fr.md:41 [ia-08] — marqueur inconnu` : lisible dans un journal NSSM. */
+/** `qa.fr.md:41 [ia-08] — marqueur inconnu` : lisible dans `journalctl -u cv-site`. */
 export function formatIssue(issue: ContentIssue): string {
   const place = issue.line === undefined ? issue.file : `${issue.file}:${issue.line}`;
   const subject = issue.entry ?? issue.field;

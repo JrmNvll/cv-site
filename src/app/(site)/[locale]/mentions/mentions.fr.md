@@ -8,7 +8,7 @@ Ce site est publié par {name}, à titre personnel, dans le cadre de sa recherch
 
 ## Hébergement
 
-Le site tourne sur un serveur privé virtuel loué chez {hebergeur}, sous Windows Server 2025, administré par l'éditeur lui-même. Le nom de domaine est géré chez Cloudflare ; le certificat HTTPS est délivré par Let's Encrypt. Le journal des visites décrit ci-dessous est conservé sur ce serveur ; il est sauvegardé automatiquement chaque nuit, et ces sauvegardes sont conservées quatorze jours sur le serveur ; l'éditeur en fait en outre des copies manuelles. Le serveur mandataire qui reçoit les connexions (Caddy) tient un journal d'accès technique — adresse IP, navigateur, URL demandée, horodatage — tenu par tranches d'un mégaoctet ; chaque tranche archivée est effacée automatiquement après quatorze jours au plus.
+Le site tourne sur un serveur privé virtuel loué chez {hebergeur}, sous Linux (Ubuntu Server LTS), administré par l'éditeur lui-même. Le nom de domaine est géré chez Cloudflare ; le certificat HTTPS est délivré par Let's Encrypt. Le journal des visites décrit ci-dessous est conservé sur ce serveur ; il est sauvegardé automatiquement chaque nuit, et ces sauvegardes sont conservées quatorze jours sur le serveur ; l'éditeur en fait en outre des copies manuelles. Le serveur mandataire qui reçoit les connexions (Caddy) tient un journal d'accès technique — adresse IP, navigateur, URL demandée, horodatage — tenu par tranches d'un mégaoctet ; chaque tranche archivée est effacée automatiquement après quatorze jours au plus.
 
 ## Cookies
 

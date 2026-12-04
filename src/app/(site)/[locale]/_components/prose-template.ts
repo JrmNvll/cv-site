@@ -8,7 +8,7 @@
  * (`HOSTING_PROVIDER`) ; tant qu'elle est vide, la phrase se passe du nom :
  * la marque part avec les mots qui l'introduisent, « loué chez » / « rented
  * from », pour que « un serveur privé virtuel loué chez {hebergeur}, sous
- * Windows Server » devienne « un serveur privé virtuel, sous Windows Server ».
+ * Linux » devienne « un serveur privé virtuel, sous Linux ».
  *
  * Aucune autre marque : ce module ne connaît pas le Markdown, il remplace des
  * chaînes. Les valeurs viennent du contenu validé ou du code, jamais d'une

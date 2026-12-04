@@ -1,14 +1,14 @@
 /**
- * Démarrage en production — ce que le service Windows exécute (story 11).
+ * Démarrage en production — ce que l'unité systemd exécute (story 11).
  *
- * Sur le VPS, le cadre commun (`dotfiles/vps` : `apps.json`, `service.ps1`,
- * `deploy.ps1`) lance `node start.mjs` dans `C:\Apps\cv-site\current\`, sous
- * NSSM, avec `NODE_ENV=production` pour tout environnement. Il ne charge aucun
+ * Sur le VPS, le cadre commun (`dotfiles/vps-linux` : `apps/cv-site.conf`,
+ * `service.sh`, `deploy.sh`) lance `node start.mjs` dans `/opt/cv-site/current/`,
+ * sous le compte `cv-site`, avec `NODE_ENV=production` pour tout environnement. Il ne charge aucun
  * `.env` et n'impose aucune interface d'écoute : ce fichier fait les deux, puis
  * lance l'artefact autonome — que `next start` refuse (`output: 'standalone'`,
  * AD-1, AD-13). Dans l'ordre :
  *
- *  1. **`.env.local`**, posé à côté (copié depuis `shared\` par `deploy.ps1`),
+ *  1. **`.env.local`**, posé à côté (copié depuis `/etc/cv-site/` par `deploy.sh`),
  *     est chargé **sans écraser** une variable déjà présente : l'environnement
  *     du service prime, comme avec `node --env-file` — une variable présente
  *     mais vide vaut absente, comme dans `src/env.ts`. Absent, ce n'est pas une
@@ -102,7 +102,7 @@ function unset(value) {
   return value === undefined || value === '';
 }
 
-// `NODE_ENV=production` **avant** le fichier : c'est le service (NSSM), pas un
+// `NODE_ENV=production` **avant** le fichier : c'est l'unité systemd, pas un
 // `npm start` ni le `webServer` des tests navigateur, qui ne le posent pas.
 const productionService = process.env.NODE_ENV === 'production';
 

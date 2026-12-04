@@ -41,7 +41,7 @@ const reported: Reported = ((globalThis as unknown as Record<symbol, Reported | 
  * Trois raisons de ne pas prendre l'adresse telle quelle :
  *
  *  - `dev` et `unknown` ne désignent personne. `unknown` est **porté par les
- *    sondes de santé de `deploy.ps1`**, qui n'arrivent pas par Caddy : le
+ *    sondes de santé de `deploy.sh`**, qui n'arrivent pas par Caddy : le
  *    bloquer fermerait le site à chaque déploiement. Refusés, donc ;
  *  - en IPv6, l'adresse complète **tourne** chez la plupart des abonnés, tandis
  *    que le préfixe `/64` reste celui du raccordement. Bloquer l'adresse exacte

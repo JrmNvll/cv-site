@@ -19,6 +19,15 @@ const nextConfig: NextConfig = {
   // AD-1 / AD-13 : un seul processus, lancé par `node server.js` depuis le build
   // autonome recopié sur le VPS.
   output: 'standalone',
+  // Le traçage de Next 16.5 ne recopie plus que le `.node` de `sharp`, sans
+  // les bibliothèques `libvips` qu'il charge (`.dll` sous Windows, `.so` sous
+  // Linux) : l'artefact échouait sur `ERR_DLOPEN_FAILED` et la photo ne sortait
+  // plus (mesuré le 2026-12-04, Next 16.3.4 → 16.5.0, sharp 0.35.4 comme
+  // 0.35.6). Les paquets `@img` de la plateforme qui construit sont donc
+  // inclus en entier ; `npm ci` n'installe que ceux de cette plateforme.
+  outputFileTracingIncludes: {
+    '/*': ['./node_modules/@img/**/*']
+  },
   // Rien ne renseigne un visiteur sur la pile technique côté en-têtes.
   poweredByHeader: false,
   // En développement, l'application est servie sur l'interface d'écoute

@@ -174,7 +174,7 @@ describe('les textes des pages de prose', () => {
         /aucune adresse postale/,
         /## Hébergement/,
         /loué chez \{hebergeur\}/,
-        /sous Windows Server 2025/,
+        /sous Linux \(Ubuntu Server LTS\)/,
         /sauvegardé automatiquement chaque nuit, et ces sauvegardes sont conservées quatorze jours sur le serveur ; l'éditeur en fait en outre des copies manuelles/,
         /journal d'accès technique — adresse IP, navigateur, URL demandée, horodatage — tenu par tranches d'un mégaoctet ; chaque tranche archivée est effacée automatiquement après quatorze jours au plus/,
         /les sauvegardes et les tranches archivées du journal d'accès technique expirent d'elles-mêmes sous quatorze jours/,
@@ -220,7 +220,7 @@ describe('les textes des pages de prose', () => {
         /no postal address/,
         /## Hosting/,
         /rented from \{hebergeur\}/,
-        /running Windows Server 2025/,
+        /running Linux \(Ubuntu Server LTS\)/,
         /backed up automatically every night, and those backups are kept for fourteen days on the server; the publisher also makes manual copies/,
         /technical access log — IP address, browser, requested URL, timestamp — kept in one-megabyte slices; each archived slice is deleted automatically after fourteen days at most/,
         /the backups and the archived slices of the technical access log expire on their own within fourteen days/,
@@ -348,7 +348,7 @@ describe('les textes des pages de prose', () => {
     // Le nom réel ne peut pas être cherché ici (rien du `cv.yaml` réel n'est
     // disponible en test) ; c'est cette règle qui le tient hors du dépôt.
     const ADMIS = new Set([
-      'Windows Server',
+      'Ubuntu Server',
       "Let's Encrypt",
       'Claude Opus',
       'Breakthrough Method',
@@ -371,7 +371,7 @@ describe('les textes des pages de prose', () => {
         .filter((bigram) => !ADMIS.has(bigram));
     // La sonde : un nom au milieu d'une phrase est vu ; un nom admis, ou en tête de phrase, non.
     expect(horsListe('Ce site est publié par Jean Dupont, à titre personnel.')).toEqual(['Jean Dupont']);
-    expect(horsListe('Il tourne sous Windows Server. Marie Curie y veille.')).toEqual([]);
+    expect(horsListe('Il tourne sous Ubuntu Server. Marie Curie y veille.')).toEqual([]);
     for (const page of PAGES) {
       for (const lang of LANGS) {
         const texte = textes[page][lang];

@@ -366,7 +366,7 @@ describe('les blocages (story 13)', () => {
   });
 
   it('ne bloque pas une adresse qui ne désigne personne, et le dit — le cookie, lui, est posé', () => {
-    // `unknown` est porté par les sondes de santé de `deploy.ps1` : la bloquer
+    // `unknown` est porté par les sondes de santé de `deploy.sh` : la bloquer
     // fermerait le site à chaque déploiement.
     for (const ip of ['unknown', 'dev']) {
       const v = visiteBloquable(ip);

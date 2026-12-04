@@ -1,5 +1,5 @@
 /**
- * `start.mjs` (story 11) — le démarrage que le service Windows exécute, prouvé
+ * `start.mjs` (story 11) — le démarrage que l'unité systemd exécute, prouvé
  * en **sous-processus** : le vrai fichier, copié dans un dossier temporaire à
  * côté d'un artefact factice (`.next/standalone/server.js` qui écrit
  * l'environnement qu'il reçoit, et `.next/standalone/.next/static`). Ce qui

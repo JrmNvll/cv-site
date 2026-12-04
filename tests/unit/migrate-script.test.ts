@@ -3,7 +3,7 @@
  * **sous-processus**, sur une vraie base dans un dossier temporaire.
  *
  * C'est le seul morceau de la story que le déploiement appelle vraiment
- * (`deploy.ps1`, après le build et avant la bascule), et il atteint la couche
+ * (`deploy.sh`, après le build et avant la bascule), et il atteint la couche
  * `journal` par un chemin qui n'existe nulle part ailleurs : un crochet de
  * résolution (`registerHooks`) pour l'alias `@/` et l'extension `.ts`, la
  * condition `react-server` pour que `server-only` reste inerte, et le
@@ -15,7 +15,7 @@
  * à jour ne fait rien et sort `0`, une base en version 4 est migrée avec sa
  * copie et le rapport de ce qui a été joué, et une base trop ancienne est
  * refusée avec son remède. Le code de sortie et la sortie standard comptent :
- * c'est ce que `deploy.ps1` journalise.
+ * c'est ce que `deploy.sh` journalise.
  */
 import {spawnSync} from 'node:child_process';
 import {existsSync, mkdtempSync, readdirSync, rmSync} from 'node:fs';

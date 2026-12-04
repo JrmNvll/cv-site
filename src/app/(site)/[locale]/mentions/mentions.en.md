@@ -8,7 +8,7 @@ This site is published by {name}, in a personal capacity, as part of his job sea
 
 ## Hosting
 
-The site runs on a virtual private server rented from {hebergeur}, running Windows Server 2025, administered by the publisher himself. The domain name is managed at Cloudflare; the HTTPS certificate is issued by Let's Encrypt. The visit log described below is kept on that server; it is backed up automatically every night, and those backups are kept for fourteen days on the server; the publisher also makes manual copies. The reverse proxy that receives connections (Caddy) keeps a technical access log — IP address, browser, requested URL, timestamp — kept in one-megabyte slices; each archived slice is deleted automatically after fourteen days at most.
+The site runs on a virtual private server rented from {hebergeur}, running Linux (Ubuntu Server LTS), administered by the publisher himself. The domain name is managed at Cloudflare; the HTTPS certificate is issued by Let's Encrypt. The visit log described below is kept on that server; it is backed up automatically every night, and those backups are kept for fourteen days on the server; the publisher also makes manual copies. The reverse proxy that receives connections (Caddy) keeps a technical access log — IP address, browser, requested URL, timestamp — kept in one-megabyte slices; each archived slice is deleted automatically after fourteen days at most.
 
 ## Cookies
 

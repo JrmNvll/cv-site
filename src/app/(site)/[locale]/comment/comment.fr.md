@@ -22,7 +22,7 @@ Je joue franc jeu : ce site conserve, sans limite de durée, les questions posé
 
 ## La technique, en une ligne par choix
 
-- **Un seul processus** : Next.js 16 sur Node.js 24, en mode standalone, sur un serveur Windows que j'administre moi-même.
+- **Un seul processus** : Next.js 16 sur Node.js 26, en mode standalone, sur un serveur Linux que j'administre moi-même.
 - **Pas de base de données à administrer** : SQLite, intégré à Node, un fichier.
 - **Caddy** en façade : HTTPS automatique, en-tête noindex sur chaque réponse, protection de l'espace d'administration — le site n'est pas conçu pour être indexé.
 - **Bilingue** par préfixe d'URL, avec un corpus par langue.

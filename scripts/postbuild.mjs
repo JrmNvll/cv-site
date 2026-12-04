@@ -6,7 +6,7 @@
  * (les scripts et feuilles de style que les pages référencent) ni `public/`.
  * Servi tel quel, l'artefact rend des pages sans style dont chaque `<script>`
  * répond 404. npm enchaîne ce script à `npm run build` par son nom : sur le
- * VPS, `deploy.ps1` lance `npm run build` et n'a rien d'autre à savoir.
+ * VPS, `deploy.sh` lance `npm run build` et n'a rien d'autre à savoir.
  *
  * La copie est un **miroir** : la destination est retirée puis recopiée, donc
  * rejouer le script donne exactement le même résultat, sans résidu d'un build
@@ -58,7 +58,7 @@ for (const {from, to, required} of COPIES) {
     continue;
   }
   // Un échec de copie (droits, fichier à la place d'un dossier, disque) est
-  // nommé, cible et code — pas une trace brute que `deploy.ps1` journaliserait telle quelle.
+  // nommé, cible et code — pas une trace brute que `deploy.sh` journaliserait telle quelle.
   try {
     rmSync(to, {recursive: true, force: true});
     cpSync(from, to, {recursive: true});

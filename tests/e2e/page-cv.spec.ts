@@ -435,7 +435,7 @@ test.describe('la photo', () => {
       // passe donc par le décodage COMPLET des pixels — `sharp` refuse un JPEG
       // tronqué, quand `metadata()` ne lit que l'en-tête. Une longueur déclarée
       // (par Next ou par un proxy) doit rester exacte.
-      await sharp(octets, {failOn: 'truncated'}).raw().toBuffer();
+      await sharp(octets).raw().toBuffer();
       const declaree = reponse.headers()['content-length'];
       if (declaree !== undefined) expect(declaree).toBe(String(octets.byteLength));
       const meta = await sharp(octets).metadata();

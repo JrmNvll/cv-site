@@ -1308,7 +1308,7 @@ export type BlockResult = {
  *
  * Une clé déjà bloquée et non levée n'est pas réinscrite — rebloquer n'a de
  * sens qu'après une levée. Une adresse qui ne désigne personne (`dev`,
- * `unknown` : les sondes de santé de `deploy.ps1` en portent) est **refusée**,
+ * `unknown` : les sondes de santé de `deploy.sh` en portent) est **refusée**,
  * et le cookie est posé seul ; le résultat le dit, pour que l'admin ne laisse
  * pas croire à un blocage d'adresse qui n'existe pas.
  */

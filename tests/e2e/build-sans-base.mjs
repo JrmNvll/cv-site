@@ -2,7 +2,7 @@
  * Joué entre `build` et `start` (`playwright.config.ts`) : **le build n'ouvre
  * pas la base**. `usage.db` vient d'être effacée par la configuration ; si elle
  * existe ici, un rendu au build l'a ouverte. Sur le serveur, ce serait la base
- * de production, migrée avant `npm run migrate` — donc sans que `deploy.ps1`
+ * de production, migrée avant `npm run migrate` — donc sans que `deploy.sh`
  * sache quelle copie restaurer en cas de retour arrière (arrivé en v1.7.0).
  */
 import {existsSync} from 'node:fs';

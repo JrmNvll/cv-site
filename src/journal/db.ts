@@ -57,7 +57,7 @@ function reason(error: unknown): string {
  * La migration a lieu **ici**, et pas dans un outil à part : le site ne peut
  * alors jamais tourner sur une base en retard d'une colonne, et
  * `npm run migrate` n'est qu'une ouverture-fermeture (`scripts/migrate.mjs`)
- * que `deploy.ps1` provoque après le build, avant la bascule.
+ * que `deploy.sh` provoque après le build, avant la bascule.
  */
 function applySchema(db: DatabaseSync, path: string): void {
   for (const pragma of PRAGMAS) db.exec(pragma);

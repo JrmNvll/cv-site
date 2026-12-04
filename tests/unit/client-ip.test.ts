@@ -39,7 +39,7 @@ describe('ipBlockKey — la clé sous laquelle une adresse se bloque (story 13)'
 
   it.each([
     ['dev', 'hors production, aucun client derrière'],
-    ['unknown', 'les sondes de santé de deploy.ps1 la portent : la bloquer fermerait le site'],
+    ['unknown', 'les sondes de santé de deploy.sh la portent : la bloquer fermerait le site'],
     ['', 'rien à bloquer'],
     ['pas une adresse', "ce n'est pas une adresse"],
     ['203.0.113.7.9', 'quatre octets, pas cinq']

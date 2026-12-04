@@ -12,7 +12,7 @@ import {writeSync} from 'node:fs';
  * debout à moitié.
  *
  * Next journalise l'échec d'un hook d'instrumentation mais laisse le processus
- * vivant : un service NSSM le croirait en bonne santé alors qu'il ne sert rien.
+ * vivant : systemd le croirait en bonne santé alors qu'il ne sert rien.
  * Ici, le processus s'arrête — mieux vaut ne rien servir qu'une version
  * dégradée.
  */
@@ -89,7 +89,7 @@ async function guard(check: () => Promise<void>): Promise<boolean> {
     return true;
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    // Écriture **synchrone** sur stderr : sur un flux redirigé (service NSSM),
+    // Écriture **synchrone** sur stderr : sur un flux redirigé (journald, sous systemd),
     // `console.error` peut être tronqué par la sortie du processus, et
     // l'exploitant verrait un service mort sans en connaître la cause.
     writeSync(2, `${message}\n`);

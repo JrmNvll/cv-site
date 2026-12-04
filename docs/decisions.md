@@ -94,16 +94,21 @@ Le pourquoi détaillé — ce que chaque décision empêche — reste dans le sq
   réponse couverte cite des sources valides, aucun refus n'en porte, aucune entrée `PRIVÉ` n'est
   citée, le téléphone n'apparaît jamais, le cache de prompt est lu au second appel ; aucune mise
   en production sans suite verte.
-- **AD-13 — Déploiement reproductible sur le VPS Windows, par le cadre commun.** L'application
-  s'insère dans le cadre d'exploitation partagé du VPS (`dotfiles/vps` : registre des apps,
-  `service.ps1`, `deploy.ps1`, `backup.ps1`, un Caddyfile) et n'a aucun script ni service
-  propre : un service Windows par app (NSSM) lance `node start.mjs` — qui charge `.env.local`,
-  force la boucle locale et importe l'artefact autonome — dans une **release** par tag
-  (`releases\<tag>` + jonction `current`) ; `deploy.ps1` clone le tag, copie `.env.local`,
-  `npm ci`, `npm run build` (dont `postbuild`, qui rend l'artefact complet), bascule, sonde
-  la santé et revient sur la release précédente si elle échoue. Sauvegarde nocturne de
-  `DATA_DIR` **sur le serveur** (`VACUUM INTO` pour SQLite, 14 jours) ; la copie **hors** du
-  serveur est manuelle, par l'éditeur. Réécrit par la story 11.
+- **AD-13 — Déploiement reproductible sur le VPS, par le cadre commun.** L'application
+  s'insère dans le cadre d'exploitation partagé du VPS et n'a aucun script ni service propre.
+  Ce cadre est dans `dotfiles/vps-linux` : registre des apps, `service.sh`, `deploy.sh`,
+  `backup.sh`, un Caddyfile.
+  - Une unité systemd, sous le compte système `cv-site`, lance `node start.mjs`. Ce script
+    charge `.env.local`, force la boucle locale et importe l'artefact autonome.
+  - Il tourne dans une **release** par tag (`/opt/cv-site/releases/<tag>` + lien `current`).
+  - `deploy.sh` clone le tag et copie `.env.local`. Puis, sous le compte de l'app : `npm ci`,
+    `npm run build` (dont `postbuild`, qui rend l'artefact complet) et la migration.
+  - Il bascule ensuite, sonde la santé, et revient sur la release précédente si elle échoue.
+  - Sauvegarde nocturne de `DATA_DIR` **sur le serveur** (`VACUUM INTO` pour SQLite, 14 jours).
+    La copie **hors** du serveur est manuelle, faite par l'éditeur.
+
+  Réécrit par la story 11. Transposé de Windows Server (NSSM, PowerShell) à Ubuntu Server LTS
+  le 2026-12, par décision de l'éditeur : même principe, même séquence.
 - **AD-14 — Un visiteur, une session : cookies posés par `proxy.ts`, session tenue par
   `journal`.** Sur chaque requête de document, le proxy lit ou pose `cv_visitor` (ULID, 400 jours)
   et `cv_session` (ULID, cookie de session, renouvelé après 30 minutes d'inactivité), `HttpOnly`,

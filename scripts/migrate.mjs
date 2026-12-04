@@ -6,7 +6,7 @@
  * (`src/journal/db.ts`), qui la joue **à l'ouverture** — c'est ce qui garantit
  * que le site ne peut jamais tourner sur une base en retard d'une colonne.
  * `npm run migrate` n'est donc qu'une ouverture-fermeture, pour que la
- * migration ait lieu au moment choisi par `deploy.ps1` : après le build (une
+ * migration ait lieu au moment choisi par `deploy.sh` : après le build (une
  * page qui interroge une colonne absente échouerait à la génération) et avant
  * la bascule (l'application démarre sur un schéma à jour). Le cadre commun
  * l'appelle déjà, par `npm run migrate --if-present` : rien à y changer.
@@ -82,7 +82,7 @@ function cause(error) {
 
 /**
  * Charge `.env.local` **sans écraser** l'environnement, comme `start.mjs` :
- * `deploy.ps1` le copie dans la release avant d'appeler ce script, et c'est
+ * `deploy.sh` le copie dans la release avant d'appeler ce script, et c'est
  * `src/env.ts` — et lui seul — qui lit et valide la configuration (AD-9).
  * Absent, ce n'est pas une erreur : l'environnement peut tout porter.
  */
@@ -179,6 +179,6 @@ if (rapport === null) {
     `Copie d'avant migration : ${rapport.backup}${rapport.backupStamped ? ' (nom canonique déjà pris, copie horodatée)' : ''} — c'est elle qu'il faut restaurer pour revenir au code précédent.`
   );
 }
-// `exitCode` et non `exit()` : sur un tube — ce que `deploy.ps1` journalise —
+// `exitCode` et non `exit()` : sur un tube — ce que `deploy.sh` journalise —
 // une sortie immédiate peut tronquer ce qui vient d'être écrit.
 process.exitCode = 0;

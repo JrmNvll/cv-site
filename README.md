@@ -37,7 +37,7 @@ voir « La suite adverse » plus bas.
 | `npm run dev` | Développement sur `http://127.0.0.1:3000` |
 | `npm run build` | Build autonome, puis `postbuild` : `.next/static` et `public/` recopiés dans `.next/standalone` — l'artefact complet |
 | `npm run start` | Sert l'artefact : `node start.mjs` — charge `.env.local` (l'environnement prime), force `127.0.0.1`, importe `server.js` |
-| `npm run migrate` | Met `usage.db` au schéma de ce code, copie de sauvegarde comprise, et dit ce qu'il a fait — sort `0` sans rien faire s'il n'y a rien à jouer ; `deploy.ps1` l'appelle après le build, avant la bascule |
+| `npm run migrate` | Met `usage.db` au schéma de ce code, copie de sauvegarde comprise, et dit ce qu'il a fait — sort `0` sans rien faire s'il n'y a rien à jouer ; `deploy.sh` l'appelle après le build, avant la bascule |
 | `npm run lint` | ESLint, frontières de couches comprises |
 | `npm run typecheck` | `next typegen` puis `tsc --noEmit` |
 | `npm run test` | Tests unitaires (Vitest) |
@@ -180,7 +180,7 @@ Ce qu'il faut savoir :
   La migration a lieu **dans `applySchema()`** : un processus ne peut donc pas
   démarrer sur une base en retard d'une colonne, et `npm run migrate` n'est
   qu'une ouverture-fermeture ([`scripts/migrate.mjs`](./scripts/migrate.mjs))
-  pour que `deploy.ps1` la provoque au bon moment — après le build, avant la
+  pour que `deploy.sh` la provoque au bon moment — après le build, avant la
   bascule. **Le prix est explicite : une base migrée n'ouvre plus avec le code
   précédent**, qui refuse une version plus récente que lui. Le retour arrière
   d'un déploiement joué après une migration exige donc de **restaurer la
@@ -189,7 +189,7 @@ Ce qu'il faut savoir :
   Les versions 1 à 3 n'ont jamais atteint la production et n'ont pas de pas :
   une telle base est refusée, avec le remède — la recréer.
 - **La fenêtre entre la migration et la bascule n'est sûre que pour des pas
-  additifs.** `deploy.ps1` migre avant de basculer : pendant ces quelques
+  additifs.** `deploy.sh` migre avant de basculer : pendant ces quelques
   secondes, c'est la **release précédente** qui sert, sur une base déjà en
   avance d'une version. Elle continue de répondre parce qu'elle tient sa
   connexion depuis son démarrage — elle ne rouvre pas, donc elle ne voit pas le
@@ -266,10 +266,10 @@ Ce qu'il faut savoir :
   `Referer` est réduit à son origine et son chemin, sans chaîne de requête.
 - **Sauvegarder à chaud, c'est copier trois fichiers** — ou un seul, proprement :
   en mode WAL, une copie de `usage.db` seul peut ignorer les dernières écritures.
-  Sur le VPS, `backup.ps1` du cadre commun copie chaque base SQLite par
+  Sur le VPS, `backup.sh` du cadre commun copie chaque base SQLite par
   `VACUUM INTO`, chaque nuit — une copie cohérente même pendant une écriture ;
   à la main, `sqlite3 usage.db ".backup copie.db"`. Un arrêt brutal du
-  service (NSSM ne signale pas) est sûr en mode WAL : rien n'est perdu de ce
+  service (systemd envoie `SIGTERM`, que l'application n'intercepte pas) est sûr en mode WAL : rien n'est perdu de ce
   qui a été validé, le point de contrôle se fait à l'ouverture suivante.
 - **L'adresse vient de `X-Client-IP`, posé par Caddy** (AD-15), par la seule
   fonction [`clientIp()`](./src/lib/client-ip.ts) : `dev` hors production,
@@ -340,7 +340,7 @@ Ce qu'il faut savoir :
   chez la plupart des abonnés elle tourne, le préfixe reste. Une IPv4
   encapsulée (`::ffff:192.0.2.1`) est ramenée à son IPv4 — son `/64` serait nul,
   donc partagé par tous. `dev` et `unknown` ne se bloquent **jamais** : la
-  seconde est portée par les sondes de santé de `deploy.ps1`, et la bloquer
+  seconde est portée par les sondes de santé de `deploy.sh`, et la bloquer
   fermerait le site à chaque déploiement.
 - **Rien ne distingue un bloqué d'une adresse inconnue.** Pas de message, pas
   d'en-tête, et aucun code d'erreur du contrat qui nomme le blocage — le
@@ -844,69 +844,79 @@ une décision aussi : jamais sans un « oui » explicite pour l'exécution en co
 
 ## Déploiement
 
-Le site tourne sur le VPS Windows de Jérémie, dans le **cadre d'exploitation
-commun** du dépôt `dotfiles` (`vps/` : `setup.ps1`, `service.ps1`, `deploy.ps1`,
-`backup.ps1`, `apps.json`, un `Caddyfile` partagé — sa fiche est `vps/vps.md`,
-section « cv-site »). Ce dépôt n'a **aucun** script de déploiement ni de
-service qui lui soit propre (AD-13, réécrit par la story 11) : ce qu'il apporte
-se limite à ce qui est à lui — comment il démarre, ce qu'il exige de Caddy,
-comment on le prouve. Rien ici ne porte un secret, une adresse ni un
-identifiant : `.env.local` et le fichier d'identifiants de l'admin sont posés à
-la main sur le serveur, hors dépôt. `service.ps1` et `deploy.ps1` vérifient la
-**présence** de `.env.local`, jamais son contenu ; `admin.caddy`, lui, n'est
-vérifié que par `caddy validate` — c'est Caddy qui refuse de démarrer sans lui.
+Le site tourne sur le VPS de Jérémie, sous **Ubuntu Server LTS**, dans le
+**cadre d'exploitation commun** du dépôt `dotfiles` (`vps-linux/` : `setup.sh`,
+`service.sh`, `deploy.sh`, `backup.sh`, `apps/cv-site.conf`, un `Caddyfile`
+partagé ; sa fiche est `vps-linux/vps.md`, section « cv-site »). Ce dépôt n'a
+**aucun** script de déploiement ni de service qui lui soit propre (AD-13) : ce
+qu'il apporte se limite à ce qui est à lui, c'est-à-dire comment il démarre, ce
+qu'il exige de Caddy et comment on le prouve. Rien ici ne porte un secret, une
+adresse ni un identifiant : `.env.local` et le fichier d'identifiants de l'admin
+sont posés à la main sur le serveur, hors dépôt. `service.sh` et `deploy.sh`
+vérifient la **présence** de `.env.local`, jamais son contenu. `admin.caddy`,
+lui, n'est vérifié que par `caddy validate` : c'est Caddy qui refuse de démarrer
+sans lui. (Jusqu'au 2026-12, le même VPS tournait sous Windows Server, avec
+NSSM et des scripts PowerShell ; `dotfiles/vps/` en garde l'archive.)
 
-**Comment il démarre.** Le service Windows (NSSM, compte `svc-apps`) lance
-`node start.mjs` dans la release courante avec `NODE_ENV=production` et rien
-d'autre. [`start.mjs`](./start.mjs) fait alors ce que l'artefact autonome ne
-fait pas lui-même : il charge `.env.local` **sans écraser** une variable déjà
-posée par l'environnement — une variable vide compte pour absente — (absent,
-ce n'est pas une erreur ; illisible, en UTF-16 ou binaire, le démarrage
-échoue avec le remède), refuse un `ANTHROPIC_BASE_URL` valorisé dans le
-fichier sous le service (le site viserait un simulateur), force
-`HOSTNAME=127.0.0.1` s'il manque (`server.js` écouterait sinon sur toutes les
-interfaces, alors que Caddy est la seule porte publique, AD-10 — une autre
-interface passe, avec un avertissement `start.hostname_not_loopback`), vérifie
-que l'artefact est complet, puis importe `.next/standalone/server.js`. `npm
-run start` est cette commande ; les tests navigateur l'exécutent avec
-`START_SKIP_ENV_FILE=1` (tout vient de `playwright.config.ts`, rien du poste),
-et la preuve du démarrage vient avec `verify`. `npm run build` enchaîne
-`postbuild` ([`scripts/postbuild.mjs`](./scripts/postbuild.mjs)) qui recopie
-`.next/static` et `public/` dans `.next/standalone` — sans quoi les pages
+**Comment il démarre.** L'unité systemd `cv-site` (compte système `cv-site`,
+durcie : `ProtectSystem=strict`, écriture limitée à `/var/lib/cv-site`, au
+cache et aux releases) lance `node start.mjs` dans la release courante. Elle
+pose `NODE_ENV=production` et rien qui concerne l'application.
+[`start.mjs`](./start.mjs) fait alors ce que l'artefact autonome ne
+fait pas lui-même :
+- il charge `.env.local` **sans écraser** une variable déjà posée par
+  l'environnement ; une variable vide compte pour absente. Un fichier absent
+  n'est pas une erreur ; illisible, en UTF-16 ou binaire, il fait échouer le
+  démarrage, avec le remède ;
+- il refuse un `ANTHROPIC_BASE_URL` valorisé dans le fichier sous le service :
+  le site viserait un simulateur ;
+- il force `HOSTNAME=127.0.0.1` s'il manque, sinon `server.js` écouterait sur
+  toutes les interfaces alors que Caddy est la seule porte publique (AD-10).
+  Une autre interface passe, avec un avertissement `start.hostname_not_loopback` ;
+- il vérifie que l'artefact est complet, puis importe
+  `.next/standalone/server.js`.
+
+`npm run start` est cette commande. Les tests navigateur l'exécutent avec
+`START_SKIP_ENV_FILE=1` : tout vient de `playwright.config.ts`, rien du poste.
+La preuve du démarrage vient avec `verify`. `npm run build` enchaîne `postbuild`
+([`scripts/postbuild.mjs`](./scripts/postbuild.mjs)), qui recopie
+`.next/static` et `public/` dans `.next/standalone`. Sans cette copie, les pages
 sortiraient sans style et chaque script répondrait `404`. La copie est un
-miroir, rejouable ; un échec est nommé, cible et code.
+miroir, rejouable ; un échec est nommé, avec sa cible et son code.
 
-**Ce que le VPS attend, posé une fois par Jérémie** (`C:\Apps\cv-site\shared\`) :
+**Ce que le VPS attend, posé une fois par Jérémie** (`/etc/cv-site/`) :
 
-- `.env.local` — les **sept clés d'application** de `.env.example` :
-  `ANTHROPIC_API_KEY`, `CONTENT_DIR` (`C:\Data\cv-site\content`), `DATA_DIR`
-  (`C:\Data\cv-site`), `NEXT_PUBLIC_SITE_URL` (`https://cv.jnouvelle.com`),
-  `HOSTNAME` (`127.0.0.1`), `PORT` (`3001` — celui d'`apps.json`, sinon la
-  sonde de `deploy.ps1` échoue), `ADMIN_DEV` (`0`). `ANTHROPIC_BASE_URL`
-  **absente ou vide** : valorisée, `start.mjs` refuse de démarrer sous le
-  service. Les `ADVERSARIAL_*` de `.env.example` n'ont pas leur place sur le
-  serveur (la suite adverse tourne sur le PC). Valeurs simples, sans
-  guillemets ni `$` : deux analyseurs lisent ce fichier — `@next/env` au
-  build, `parseEnv` de Node au démarrage. **UTF-8** : `Out-File -Encoding utf8`
-  (une marque d'ordre des octets est tolérée ; l'UTF-16 que PowerShell 5.1
-  écrit par défaut est refusé, avec le message). `NEXT_PUBLIC_SITE_URL` est
-  **inlinée au build** : la changer, c'est redéployer un tag, pas redémarrer.
-  Copié dans chaque release par `deploy.ps1`, qui refuse de déployer sans lui.
-- `admin.caddy` — le `basic_auth` de `/admin*`, **importé** par le bloc
-  `cv.jnouvelle.com` du `Caddyfile` par son chemin exact. Il contient
+- `.env.local` (root:cv-site, 0640, écrit par `sudoedit`) : les **sept clés
+  d'application** de `.env.example` :
+  - `ANTHROPIC_API_KEY` ;
+  - `CONTENT_DIR` (`/var/lib/cv-site/content`) et `DATA_DIR` (`/var/lib/cv-site`) ;
+  - `NEXT_PUBLIC_SITE_URL` (`https://cv.jnouvelle.com`) ;
+  - `HOSTNAME` (`127.0.0.1`) ;
+  - `PORT` (`3001`, celui d'`apps/cv-site.conf`, sinon la sonde de
+    `deploy.sh` échoue) ;
+  - `ADMIN_DEV` (`0`).
+
+  `ANTHROPIC_BASE_URL` doit être **absente ou vide** : valorisée, `start.mjs`
+  refuse de démarrer sous le service. Les `ADVERSARIAL_*` de `.env.example`
+  n'ont pas leur place sur le serveur (la suite adverse tourne sur le PC).
+  Valeurs simples, sans guillemets ni `$` : deux analyseurs lisent ce fichier,
+  `@next/env` au build et `parseEnv` de Node au démarrage. Le fichier est en
+  UTF-8. `NEXT_PUBLIC_SITE_URL` est **inlinée au build** : la changer, c'est
+  redéployer un tag, pas redémarrer. `deploy.sh` copie le fichier dans chaque
+  release et refuse de déployer sans lui.
+- `admin.caddy` (root:caddy, 0640) : le `basic_auth` de `/admin*`, **importé**
+  par le bloc `cv.jnouvelle.com` du `Caddyfile` par son chemin exact. Il contient
   `basic_auth /admin* { <utilisateur> <hachage bcrypt> }`, le hachage venant de
   `caddy hash-password` sur le serveur. **Fermé par défaut** : tant que le
   fichier manque, Caddy refuse la configuration entière (« File to import
-  not found »), rien n'est rechargé et l'admin n'est jamais exposé — une
-  substitution d'environnement vide aurait pu laisser passer un `basic_auth`
-  absent. Revers : le retirer bloque le prochain rechargement ou redémarrage
-  de Caddy, pour tous les sites ; on le remplace, on ne le supprime pas. Caddy
-  tourne sous `svc-apps`, qui a la lecture sur `shared\` : c'est ce qui lui
-  permet de lire ce fichier au redémarrage.
+  not found ») et l'admin n'est jamais exposé. Revers : le retirer bloque le
+  prochain redémarrage de Caddy, pour tous les sites ; on le remplace, on ne le
+  supprime pas. La validation se fait **sous le compte `caddy`** : c'est lui qui
+  lit ce fichier au redémarrage.
 - Le DNS : `cv.jnouvelle.com` en enregistrement `A` vers le VPS, « DNS only »
   chez Cloudflare ; certificat Let's Encrypt par le défi HTTP. La variante
   « proxy orange » (adresse du client par `CF-Connecting-IP`, `trusted_proxies`,
-  défi DNS-01) est décrite dans `vps.md`, pas activée.
+  défi DNS-01) est décrite dans `vps.md`, mais n'est pas activée.
 
 **Ce que Caddy fait pour le site** (bloc `cv.jnouvelle.com`, snippet `commun`
 compris) — le partage de responsabilité entre le proxy et l'application :
@@ -923,92 +933,95 @@ Aucune CSP dans le proxy : elle appartient aux réponses qui la connaissent
 (`/api/photo` pose la sienne ; celle des pages reste à décider).
 
 **Le contenu voyage par `scp`, jamais par le déploiement.** Il est privé, lu au
-démarrage, et vit dans `C:\Data\cv-site\content\` — un dossier de données que
-`deploy.ps1` ne touche jamais. Depuis le PC : `cv.yaml`, `qa.fr.md`, `qa.en.md`
-et `assets\` vers `vps:C:/Data/cv-site/content/`, puis `Restart-Service
-cv-site` (sauf avant la première release : le service n'a pas encore de
-`current` à démarrer). Une mise à jour du CV n'est **pas** une release. Un
-contenu invalide arrête le processus au démarrage — mais le **service ne
-s'arrête pas** : NSSM relance Node toutes les cinq secondes (`AppExit Default
-Restart`), le service reste `Running` et `service.log` répète l'erreur, fichier
-et ligne. Après tout `Restart-Service`, contrôler `127.0.0.1:3001/fr` (ou
-lancer la fumée). Le contenu précédent est dans `C:\Backups\<jour>\cv-site\content\` ;
-`npm run check:content -- <dossier>` sur le PC, avant l'envoi, évite
-l'aller-retour. `usage.db` est créé par le site au premier démarrage et
-sauvegardé chaque nuit par `backup.ps1` (`VACUUM INTO` : copie cohérente même
-pendant une écriture ; 14 jours sur le serveur). À l'arrêt, NSSM envoie un
-Ctrl-C (un `SIGINT` pour Node) puis tue le processus après 1,5 s ;
-l'application ne l'intercepte pas — c'est le mode WAL qui rend l'arrêt sûr :
-ce qui est validé est durable, le point de contrôle se fait à l'ouverture
-suivante. Pour **restaurer** une sauvegarde : `usage.db` seul — ne pas
-recopier les `usage.db-wal` et `usage.db-shm` que la sauvegarde pose à côté,
-un WAL étranger rejoué sur une base restaurée la corromprait.
+démarrage, et vit dans `/var/lib/cv-site/content/`, un dossier de données que
+`deploy.sh` ne touche jamais. Ce dossier appartient au compte d'administration
+(groupe `cv-site`), d'où un `scp` direct depuis le PC :
+1. envoyer `cv.yaml`, `qa.fr.md`, `qa.en.md` et `assets/` vers
+   `vps:/var/lib/cv-site/content/` ;
+2. lancer `ssh vps sudo systemctl restart cv-site`, sauf avant la première
+   release (il n'y a pas encore de `current` à démarrer).
 
-**Les migrations, et le retour arrière.** `deploy.ps1` lance `npm run migrate
---if-present` **après** `npm run build` et **avant** la bascule : une page qui
-interrogerait une colonne absente échouerait à la génération, et l'application
-doit démarrer sur un schéma à jour. Le script ouvre et referme le journal —
-c'est l'ouverture qui migre (voir « Le journal des visites ») —, dit sur la
-sortie standard ce qu'il a fait, et sort `0` sans rien faire s'il n'y a rien à
-jouer — et une base absente est un **refus**, pas une création : un `DATA_DIR`
-mal recopié ne doit pas donner un déploiement vert sur un journal neuf. Il copie
-la base avant d'y toucher, dans `DATA_DIR`, sous le nom de la version quittée —
-`C:\Data\cv-site\usage-v5.db` au prochain déploiement, la production étant en
-version 5 — ou, si ce nom est déjà pris (une base restaurée
-peut retrouver la copie d'une migration antérieure), un nom horodaté à côté,
-plutôt que pas de copie du tout. **Conséquence sur le retour
-arrière** : une base migrée n'ouvre plus avec le code précédent, qui refuse une
-version plus récente que lui — `deploy.ps1 -Rollback` seul laisserait donc le
-service relancé en boucle sur « écrite par une version plus récente ». Si le
-tag qu'on quitte a migré la base, il faut, dans cet ordre : arrêter le service,
-remettre `usage.db` depuis la copie (elle seule, sans `-wal` ni `-shm`), puis
-`deploy.ps1 -Rollback`. Les visites écrites depuis la migration sont alors
-perdues — c'est le prix du retour arrière, et c'est pourquoi la copie est faite
-par le code lui-même. La même procédure est écrite dans `dotfiles/vps/vps.md`.
+Une mise à jour du CV n'est **pas** une release. Un contenu invalide fait
+échouer le démarrage : systemd relance Node toutes les cinq secondes
+(`Restart=on-failure`), et `journalctl -u cv-site` répète l'erreur, avec le
+fichier et la ligne. Après tout redémarrage, contrôler `127.0.0.1:3001/fr` (ou
+lancer la fumée). Le contenu précédent est dans
+`/var/backups/serveur/<jour>/cv-site/`. `npm run check:content -- <dossier>`,
+lancé sur le PC avant l'envoi, évite l'aller-retour.
 
-**Le premier déploiement, dans l'ordre** — ce que Claude fait sur la demande
-explicite de Jérémie, et jamais de lui-même :
+`usage.db` est créé par le site au premier démarrage et sauvegardé chaque nuit
+par `backup.sh` : `VACUUM INTO` sous le compte `cv-site` (copie cohérente même
+pendant une écriture), 14 jours sur le serveur. À l'arrêt, systemd envoie
+`SIGTERM` puis tue le processus s'il traîne. L'application ne l'intercepte pas :
+c'est le mode WAL qui rend l'arrêt sûr, car ce qui est validé est durable et le
+point de contrôle se fait à l'ouverture suivante. Pour **restaurer** une
+sauvegarde : `usage.db` seul. Ne jamais recopier un `usage.db-wal` ni un
+`usage.db-shm` venus d'ailleurs : un WAL étranger rejoué sur une base restaurée
+la corromprait.
 
-1. **Jérémie** pose `admin.caddy` et `.env.local` dans `shared\`, et le DNS.
-2. `dotfiles` : `git push` (origin et `vps`), puis `ssh vps git -C C:\Ops pull`
-   et **`caddy validate`** — qui refuse tant que `admin.caddy` manque.
-3. `ssh vps … service.ps1 -App cv-site`, **rejoué** (idempotent) : aujourd'hui
-   NSSM porte encore `next start` ; ce passage réapplique `start.mjs` et la
-   sonde `/fr` d'`apps.json`, et crée `C:\Data\cv-site\content`.
-4. Sur le PC, une fois : `git remote add vps vps:C:/Repos/cv-site.git` — le
-   remote n'existe pas encore dans ce dépôt.
-5. `scp` du contenu (ci-dessus), **sans** `Restart-Service` : pas de release.
-6. **Un tour adverse complet vert, à provenance concordante** : le rapport de
+**Les migrations, et le retour arrière.** `deploy.sh` lance
+`npm run migrate --if-present` **après** `npm run build` et **avant** la
+bascule. Une page qui interrogerait une colonne absente échouerait à la
+génération, et l'application doit démarrer sur un schéma à jour.
+
+Ce que fait le script de migration :
+- il ouvre et referme le journal ; c'est l'ouverture qui migre (voir « Le
+  journal des visites ») ;
+- il dit sur la sortie standard ce qu'il a fait, et sort `0` sans rien faire
+  s'il n'y a rien à jouer ;
+- une base absente est un **refus**, pas une création : un `DATA_DIR` mal
+  recopié ne doit pas donner un déploiement vert sur un journal neuf ;
+- il copie la base avant d'y toucher, dans `DATA_DIR`, sous le nom de la
+  version quittée (`usage-v7.db` au prochain changement de schéma). Si ce nom
+  est déjà pris, il écrit une copie horodatée à côté plutôt que de s'en passer.
+
+**Conséquence sur le retour arrière** : une base migrée n'ouvre plus avec le
+code précédent, qui refuse une version plus récente que lui.
+- Retour automatique (la sonde du nouveau tag ne répond pas) : `deploy.sh` remet
+  lui-même la copie qu'il vient de provoquer.
+- `deploy.sh cv-site --retour-arriere` à la main : il **refuse** de revenir
+  par-dessus une migration jouée par la release courante, et affiche le mode
+  opératoire (arrêter le service, remettre la copie seule, relancer).
+
+Les visites écrites depuis la migration sont alors perdues. C'est le prix du
+retour arrière, et c'est pourquoi la copie est faite par le code lui-même. La
+procédure complète est dans `dotfiles/vps-linux/vps.md`.
+
+**Déployer** — ce que Claude fait sur la demande explicite de Jérémie, et
+jamais de lui-même :
+
+1. **Un tour adverse complet vert, à provenance concordante** : le rapport de
    `npm run test:adversarial` (payant, sur consentement daté — voir « La suite
-   adverse ») doit être `ok`, complet, et sa provenance (commit, condensés du
+   adverse ») doit être `ok` et complet, et sa provenance (commit, condensés du
    contenu et du jeu, modèle) doit être celle qu'on déploie. Sans lui, pas de
    tag (AD-12).
-7. `npm run verify` vert ; tag `vX.Y.Z` sur `main` ; `git push origin main
-   --tags` ; `git push vps main --tags`.
-8. `deploy.ps1 -App cv-site -Tag vX.Y.Z` par SSH : clone du tag à côté de ce
-   qui tourne, `.env.local` copié, `npm ci --include=dev` **sur le serveur**
-   (donc le binaire natif de `sharp` de la plateforme qui sert), `npm run
-   build` (`postbuild` compris), bascule de `current`, santé sur
-   `127.0.0.1:3001/fr` sous 60 s. Au premier déploiement, sans release
-   précédente, une santé en échec **arrête le script** (« aucune release
-   précédente ») et laisse le service démarré — pas de retour arrière
-   possible ; aux suivants, retour automatique sur la release précédente.
-9. `Resolve-DnsName cv.jnouvelle.com -Type A` doit donner l'adresse du VPS ;
-   puis `caddy reload`, puis **`Restart-Service caddy`** : le `reload` résout
-   l'import avec le compte SSH, seul un redémarrage prouve que le service,
-   sous `svc-apps`, lit `admin.caddy` — quelques secondes de coupure pour
-   cave.jnouvelle.com.
-10. **La preuve** : `npm run test:smoke -- --base-url https://cv.jnouvelle.com
-    --behind-proxy` depuis le PC (ci-dessous).
-11. **Le regard de Jérémie**, avec une liste : une question libre — le flux
-    arrive progressivement et les sources sont citées ; une annonce collée —
-    l'évaluation d'adéquation ; `/admin` — les identifiants sont demandés, et
-    la session de sa visite porte son adresse réelle. Les sessions `unknown`
-    des sondes de `deploy.ps1` (qui parlent à Node sans passer par Caddy) sont
-    attendues, filtrées par défaut.
+2. `npm run verify` vert ; tag `vX.Y.Z` sur `main` ;
+   `git push origin main --tags` ; `git push vps main --tags` (remote
+   `vps:/srv/git/cv-site.git`).
+3. `ssh vps sudo /opt/ops/vps-linux/deploy.sh cv-site vX.Y.Z`, qui enchaîne :
+   - le clone du tag à côté de ce qui tourne, puis la copie de `.env.local` ;
+   - sous le compte `cv-site` : `npm ci --include=dev` **sur le serveur** (donc
+     le binaire natif de `sharp` de la plateforme qui sert), `npm run build`
+     (`postbuild` compris) et la migration ;
+   - la bascule de `current`, puis la santé sur `127.0.0.1:3001/fr` sous 60 s.
 
-Les déploiements suivants : étapes 6 à 8, puis 10 et 11. Retour arrière à la
-demande : `deploy.ps1 -App cv-site -Rollback`, ou redéployer le tag précédent.
+   Au premier déploiement, sans release précédente, une santé en échec
+   **arrête le script** (« aucune release précédente ») : pas de retour
+   possible. Aux suivants, retour automatique.
+4. **La preuve** : `npm run test:smoke -- --base-url https://cv.jnouvelle.com
+   --behind-proxy` depuis le PC (ci-dessous).
+5. **Le regard de Jérémie**, avec une liste :
+   - une question libre : le flux arrive progressivement et les sources sont citées ;
+   - une annonce collée : l'évaluation d'adéquation ;
+   - `/admin` : les identifiants sont demandés, et la session de sa visite porte
+     son adresse réelle.
+
+   Les sessions `unknown` des sondes de `deploy.sh` (qui parlent à Node sans
+   passer par Caddy) sont attendues, et filtrées par défaut.
+
+La première installation sur ce serveur (comptes, dossiers, Caddy, reprise de
+`usage.db` depuis l'ancien VPS Windows) suit la séquence « Bascule » de
+`vps-linux/vps.md`.
 
 **Le test de fumée** (`tests/smoke/`, [`playwright.smoke.config.ts`](./playwright.smoke.config.ts),
 lancé par [`scripts/smoke.mjs`](./scripts/smoke.mjs)), contre une URL réelle :
@@ -1056,8 +1069,8 @@ test ne pose aucune question libre, mais autant que rien ne puisse coûter.
 `sharp` (redimensionnement de la photo) embarque un binaire par plateforme, choisi à
 l'installation (`@img/sharp-<os>-<arch>`, dépendances optionnelles). L'artefact autonome
 (`.next/standalone`) recopie celui de la machine qui a construit : **construire sur la même
-plateforme que celle qui sert** — ici Windows x64 des deux côtés — ou faire `npm ci` sur le
-serveur. C'est ce que fait `deploy.ps1` (`npm ci` puis `npm run build` sur le VPS), et le test
+plateforme que celle qui sert** — ou faire `npm ci` sur le serveur. C'est ce que fait `deploy.sh`
+(`npm ci` puis `npm run build` sur le VPS Linux ; le lockfile porte les binaires `linux-x64`), et le test
 de fumée le prouve après chaque déploiement : `/api/photo?s=2` doit répondre `200` en image.
 Next 16 installe déjà `sharp` pour son propre optimiseur d'images ; il est déclaré ici
 explicitement parce que le code l'importe.

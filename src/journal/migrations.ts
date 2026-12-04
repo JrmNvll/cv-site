@@ -18,8 +18,9 @@
  *     dans le répertoire de la base (`DATA_DIR`), nommée d'après la version
  *     **quittée** — `usage-v4.db` pour un passage de 4 à 5. Une base migrée
  *     n'ouvre plus avec le code précédent, qui refuse une version plus récente
- *     que lui : `deploy.ps1` restaure cette copie avant tout retour arrière,
- *     automatique ou manuel (README, `dotfiles/vps/vps.md`). Si le nom
+ *     que lui : `deploy.sh` restaure cette copie avant un retour automatique,
+ *     et refuse le retour manuel tant qu'elle est en place (README,
+ *     `dotfiles/vps-linux/vps.md`). Si le nom
  *     canonique est déjà pris, la copie est **horodatée** plutôt que sautée :
  *     une copie de trop ne coûte rien, une copie absente coûte la journée.
  *  3. **Un pas, une transaction.** Les instructions du pas et le nouveau

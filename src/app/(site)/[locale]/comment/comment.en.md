@@ -22,7 +22,7 @@ I play fair: this site keeps, with no time limit, the questions asked, the answe
 
 ## The technology, one line per choice
 
-- **A single process**: Next.js 16 on Node.js 24, in standalone mode, on a Windows server I administer myself.
+- **A single process**: Next.js 16 on Node.js 24, in standalone mode, on a Linux server I administer myself.
 - **No database to administer**: SQLite, built into Node, one file.
 - **Caddy** in front: automatic HTTPS, a noindex header on every response, protection of the administration area — the site is not meant to be indexed.
 - **Bilingual** by URL prefix, with one corpus per language.

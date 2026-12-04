@@ -428,7 +428,16 @@ test.describe('la photo', () => {
       expect(reponse.status()).toBe(200);
       expect(reponse.headers()['content-type']).toBe('image/jpeg');
       const octets = await reponse.body();
-      expect(String(octets.byteLength)).toBe(reponse.headers()['content-length']);
+      // L'image arrive entière. Depuis Next 16.5, `send-response.js` retire
+      // `Content-Length` de toute réponse de route (l'en-tête d'un corps que
+      // `fetch` a décompressé ne correspondrait plus) : la réponse part en
+      // `chunked`, et la route ne peut plus annoncer sa longueur. La preuve
+      // passe donc par le décodage COMPLET des pixels — `sharp` refuse un JPEG
+      // tronqué, quand `metadata()` ne lit que l'en-tête. Une longueur déclarée
+      // (par Next ou par un proxy) doit rester exacte.
+      await sharp(octets, {failOn: 'truncated'}).raw().toBuffer();
+      const declaree = reponse.headers()['content-length'];
+      if (declaree !== undefined) expect(declaree).toBe(String(octets.byteLength));
       const meta = await sharp(octets).metadata();
       expect([meta.width, meta.height]).toEqual([PHOTO_CSS_WIDTH * scale, PHOTO_CSS_HEIGHT * scale]);
       expect(meta.exif).toBeUndefined();

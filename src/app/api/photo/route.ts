@@ -178,6 +178,8 @@ export async function GET(request: Request): Promise<Response> {
     headers: {
       ...SAFETY,
       'Content-Type': image.mime,
+      // Retiré par Next 16.5 avant l'envoi (réponse en `chunked`) ; gardé
+      // parce qu'il est exact, et servirait si Next le laissait passer.
       'Content-Length': String(bytes.byteLength),
       'Cache-Control': CACHE_CONTROL,
       ETag: etag

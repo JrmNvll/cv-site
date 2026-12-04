@@ -8,7 +8,7 @@ en une ligne, pour qu'un relecteur du code puisse résoudre chaque référence s
 Le pourquoi détaillé — ce que chaque décision empêche — reste dans le squelette ; la page
 « Comment ce site est construit » du site (`/fr/comment`) raconte la méthode.
 
-- **AD-1 — Un seul processus Next.js 16 sur Node 24 LTS.** Pages, API de l'agent et espace
+- **AD-1 — Un seul processus Next.js 16 sur Node LTS** (la 24 à l'origine, la 26 depuis 2026-12). Pages, API de l'agent et espace
   d'administration vivent dans la même application (App Router, TypeScript `strict`), construite
   en `output: 'standalone'` et lancée par `node server.js` ; aucun autre service applicatif.
 - **AD-2 — Le contenu est un contrat externe, jamais dans le dépôt de code.** Le code lit

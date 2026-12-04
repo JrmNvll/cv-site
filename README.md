@@ -6,7 +6,7 @@ uniquement** : le contenu (CV, questions/réponses, photo) est privé et vit dan
 
 ## Prérequis
 
-- Node.js 24 LTS (`engines` l'impose à l'installation).
+- Node.js LTS : la 26 sur le poste et le serveur (`engines` impose au moins la 24).
 - Un `.env.local` complet — copier `.env.example` et remplir. Le **démarrage**
   échoue tant qu'une variable requise manque ; le build, lui, n'a besoin
   d'aucun secret. `ANTHROPIC_BASE_URL` reste **vide** hors des tests : c'est
